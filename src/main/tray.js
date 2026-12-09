@@ -4,14 +4,14 @@
 // tray is how users quit, hide or configure it. The SAME menu also opens when
 // right-clicking the widget, because some Linux desktops (e.g. GNOME) hide tray
 // icons unless an extension is installed: users must never get stuck.
-import { app, BrowserWindow, ipcMain, Menu, Tray } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from 'electron'
 // `?asset` = electron-vite gives us a real file path that works both in dev
 // and in the packaged app. `&asarUnpack` makes that path point at the copy in
 // app.asar.unpacked/ (see asarUnpack in electron-builder.yml): the OS tray
 // code reads the PNG itself and cannot see inside the app.asar archive.
 // Electron picks tray@2x.png automatically on HiDPI.
 import trayIcon from '../../resources/tray.png?asset&asarUnpack'
-import { APP_NAME, IPC, STATUS } from '../shared/constants.js'
+import { APP_NAME, IPC, REPO_URL, STATUS } from '../shared/constants.js'
 import { getSetting, setSetting } from './settings.js'
 import { canAutoLaunch, isAutoLaunchOn, setAutoLaunch } from './autoLaunch.js'
 import { applyAlwaysOnTop, getWindow, resetPosition, toggleVisible } from './window.js'
@@ -62,6 +62,12 @@ function buildMenu() {
     { label: 'Reset position', click: resetPosition },
     { type: 'separator' },
     updateItem(),
+    {
+      // Opens this version's release notes in the default browser. The URL is
+      // built from fixed constants only, never from anything the page sends.
+      label: "What's new",
+      click: () => shell.openExternal(`${REPO_URL}/releases/tag/v${app.getVersion()}`)
+    },
     { label: `Version ${app.getVersion()}`, enabled: false },
     { type: 'separator' },
     { label: `Quit ${APP_NAME}`, click: () => app.quit() }

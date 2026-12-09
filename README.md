@@ -12,6 +12,25 @@ Built with Electron and React for Windows, macOS and Linux.
   <img src="docs/screenshots/add-task.png" alt="Add-task form inside the HUD panel" height="360" />
 </p>
 
+## Download
+
+Get the latest version from the [Releases page](https://github.com/AshwathDAzur/Cross-Platfrom-To-Do-Desktop-App/releases/latest):
+
+| OS | File |
+|---|---|
+| Windows 10/11 | `ASH-To-Do-Setup-<version>.exe` |
+| macOS (Apple Silicon) | `ASH-To-Do-<version>-mac-arm64.dmg` |
+| macOS (Intel) | `ASH-To-Do-<version>-mac-x64.dmg` |
+| Linux (any distro) | `ASH-To-Do-<version>-linux-x86_64.AppImage` |
+| Debian / Ubuntu | `ASH-To-Do-<version>-linux-amd64.deb` |
+
+The app updates itself (Windows and AppImage): it checks GitHub shortly after starting and every few hours, downloads new versions in the background, and installs them when you quit or choose **Restart to update** from the menu.
+
+> **The builds are not code-signed yet**, so your OS will warn you the first time:
+> - **Windows:** "Windows protected your PC" → **More info** → **Run anyway**.
+> - **macOS:** if it won't open, go to **System Settings → Privacy & Security** → **Open Anyway**. Auto-update doesn't work on macOS until the app is signed; download new versions manually.
+> - **Linux AppImage:** make it executable first (`chmod +x ASH-To-Do-*.AppImage`).
+
 ## Features
 
 - **Desktop widget.** Frameless and transparent, so only the helmet shows. Drag it anywhere; it remembers where you left it.
@@ -19,7 +38,8 @@ Built with Electron and React for Windows, macOS and Linux.
 - **HUD panel.** Click the helmet to expand: live time and date, corner brackets, scan lines and a subtle glow. Press <kbd>Esc</kbd> or the mini helmet to collapse.
 - **Tasks.** Click a status circle to cycle *Not started → In progress → Completed*. Add and edit tasks in the same panel (no popups), delete with a 5-second undo, and clear completed tasks in one click. Completed tasks sink to the bottom.
 - **Saved locally.** Tasks, position and settings are stored on your machine and survive restarts. Nothing is sent anywhere.
-- **Tray menu.** Show or hide the widget, toggle *Always on top*, *Launch at login* (installed app), *Reset position*, and *Quit*. The same menu opens when you right-click the widget.
+- **Tray menu.** Show or hide the widget, toggle *Always on top*, *Launch at login* (installed app), *Reset position*, *Check for updates*, *What's new*, and *Quit*. The same menu opens when you right-click the widget.
+- **Auto-update.** New versions download in the background and install on quit (installed app).
 - **Accessible.** Full keyboard support, status shown by shape as well as colour, and animations respect the OS "reduce motion" setting.
 
 ## Getting started
@@ -45,6 +65,24 @@ The helmet appears near the bottom-right corner of your screen. Quit from the tr
 | `npm run build` | Build the app into `out/` |
 | `npm start` | Run the built app |
 | `npm run setup:electron` | Download the Electron binary if `npm install` skipped it |
+| `npm run dist:win` | Build the Windows installer into `dist/` (also `dist:mac`, `dist:linux`) |
+| `npm run pack` | Build the unpacked app only (faster, for testing) |
+
+Local builds never publish anything; releases are built by GitHub Actions (below).
+
+## Releasing
+
+Every push to `main` runs the **Build** workflow: it builds the installers on Windows, macOS and Linux and keeps them for 5 days as artifacts on the run's page. Nothing is published.
+
+To ship a new version:
+
+1. Bump `version` in `package.json` (for example `npm version 0.2.0 --no-git-tag-version`), commit and push to `main`.
+2. Wait for the **Build** run on that commit to pass.
+3. Tag it and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. The tag must match the `package.json` version.
+4. The **Release** workflow creates a draft release and uploads every installer plus the `latest*.yml` files the auto-updater reads.
+5. On the Releases page, edit the draft, check the files and press **Publish release**. Installed apps pick it up from then on.
+
+Releases are immutable once published: if something is wrong, ship a new version instead.
 
 ## How it works
 
@@ -65,11 +103,14 @@ Main process (Node.js)        Preload (bridge)              Renderer (React)
 
 ```
 src/
-  main/       window, drag, tasks (storage + IPC), tray, settings, launch at login
+  main/       window, drag, tasks (storage + IPC), tray, settings, launch at login, updater
   preload/    the window.widget API exposed to the page
   renderer/   React UI: helmet, HUD panel, task list/form, hooks, styles
   shared/     constants and task logic used by both processes
-resources/    app and tray icons (icon.svg is the source)
+resources/    app and tray icons shipped inside the app (icon.svg is the source)
+build/        installer-only files (1024 px icon.png for .ico/.icns)
+.github/      CI: build.yml (every push) and release.yml (version tags)
+electron-builder.yml   installer settings for all three OSes
 ```
 
 ### Where your data lives
@@ -96,9 +137,10 @@ It's plain JSON. Delete it to start fresh.
 - [x] Task list, status changes, add/edit/delete with undo
 - [x] Local persistence and remembered position
 - [x] Tray icon, always on top, launch at login
-- [ ] Installers for Windows (`.exe`), macOS (`.dmg`) and Linux (`.AppImage` / `.deb`)
-- [ ] Auto-updates via GitHub Releases
-- [ ] Automated builds with GitHub Actions
+- [x] Installers for Windows (`.exe`), macOS (`.dmg`) and Linux (`.AppImage` / `.deb`)
+- [x] Auto-updates via GitHub Releases
+- [x] Automated builds and releases with GitHub Actions
+- [ ] Code signing (Windows) and signing + notarization (macOS)
 
 ## Tech stack
 

@@ -9,6 +9,9 @@ export const APP_NAME = 'ASH To-Do'
 // Must match "appId" in electron-builder.yml.
 export const APP_ID = 'com.ashwathdazur.ashtodo'
 
+// Where the source and the releases live.
+export const REPO_URL = 'https://github.com/AshwathDAzur/Cross-Platfrom-To-Do-Desktop-App'
+
 // IPC channel names.
 export const IPC = {
   DRAG_START: 'widget:drag-start', // renderer -> main (send, no reply)
