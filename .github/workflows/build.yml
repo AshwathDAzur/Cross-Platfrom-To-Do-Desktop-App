@@ -1,0 +1,61 @@
+# BUILD CHECK: on every push to main (and every pull request), build the
+# installers on all three operating systems. Nothing is published: the point is
+# to find out today, not on release day, that e.g. the macOS build broke.
+# The installers are kept for 5 days as downloadable "artifacts" on the run's
+# page (Actions tab -> the run -> Artifacts), handy for testing on other OSes.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**'] # README / screenshot edits don't need a build
+  pull_request:
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+# This workflow only reads the code.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older, still-running build.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # The matrix runs this job three times in parallel, once per OS. Each OS
+    # builds its own installers: a .dmg can only be made properly on macOS.
+    strategy:
+      fail-fast: false # one OS failing should not cancel the other two
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm # reuse downloaded packages between runs
+
+      - name: Install dependencies (exactly as in package-lock.json)
+        run: npm ci
+
+      - name: Build the installers (no publishing)
+        run: npm run dist
+
+      - name: Keep the installers as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASH-To-Do-${{ runner.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.zip
+            dist/*.AppImage
+            dist/*.deb
+          retention-days: 5
+          if-no-files-found: error

@@ -1,0 +1,89 @@
+# RELEASE: runs when you push a version tag, e.g.
+#     git tag v0.1.1 && git push origin v0.1.1
+# It builds the installers on Windows, macOS and Linux and uploads them, plus
+# the latest*.yml files the auto-updater reads, to a DRAFT GitHub Release.
+# Nothing is public until you open the draft on GitHub and press "Publish".
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+# Uploading to Releases needs write access to the repo's contents. GitHub
+# creates a short-lived token (secrets.GITHUB_TOKEN) for every run, scoped to
+# this repo and to these permissions only. You don't create any secret.
+permissions:
+  contents: write
+
+jobs:
+  # 1) Create the draft release ONCE, before the three builds start. If each
+  #    build created it, they could race and leave you with duplicate drafts.
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      # The tag and package.json must agree: electron-builder names files and
+      # writes latest.yml from package.json's version, and the updater compares
+      # versions. Tagging v0.1.1 while package.json says 0.1.0 would publish a
+      # release that never updates anyone. Fail early instead.
+      - name: Check the tag matches package.json
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PKG"
+            exit 1
+          fi
+
+      - name: Create the draft release (if it doesn't exist yet)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --draft --title "ASH To-Do $GITHUB_REF_NAME" --generate-notes
+
+  # 2) Build on each OS and upload into that draft.
+  build:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the app
+        run: npm run build
+
+      # --publish always: upload to the release configured under `publish` in
+      # electron-builder.yml. It finds the draft created above by its tag.
+      - name: Build the installers and upload them to the draft release
+        run: npx electron-builder --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # --- Code signing (Phase 7, step 4) --------------------------------
+          # Unsigned for now. To sign later, add these as repository secrets
+          # (Settings -> Secrets and variables -> Actions) and uncomment:
+          #
+          # Windows (.pfx certificate) or macOS (Developer ID .p12), as base64:
+          # CSC_LINK: ${{ secrets.CSC_LINK }}
+          # CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          #
+          # macOS notarization (Apple Developer Program):
+          # APPLE_ID: ${{ secrets.APPLE_ID }}
+          # APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          # APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
