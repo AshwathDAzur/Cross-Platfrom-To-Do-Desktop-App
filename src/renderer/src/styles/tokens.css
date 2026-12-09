@@ -1,0 +1,19 @@
+/* Design tokens: the palette from the UI spec, in one place. */
+:root {
+  --hud-bg: rgba(6, 14, 22, 0.82);
+  --hud-cyan: #3fe0ff;
+  --hud-cyan-dim: #1b7a8c;
+  --hud-amber: #ffb547;
+  --text: #d8f6ff;
+  --text-muted: #7fa6b3;
+
+  --helmet-red: #b3122e;
+  --helmet-red-deep: #6e0b1c;
+  --helmet-gold: #e8b04b;
+  --visor: #5cf2ff;
+
+  --status-not-started: #8fa3b8;
+  --status-in-progress: #ffb020;
+  --status-completed: #2ee59d;
+  --badge-ring: #0a0f14;
+}

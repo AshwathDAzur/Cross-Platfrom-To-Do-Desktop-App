@@ -1,0 +1,254 @@
+/* Expanded HUD: the window is 320 x 440; the panel sits 8px inside it so the
+   outer glow has room and is not clipped by the window edge. */
+.hud {
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(63, 224, 255, 0.22);
+  background: linear-gradient(180deg, rgba(10, 22, 34, 0.92), rgba(4, 10, 16, 0.88));
+  box-shadow:
+    0 0 16px rgba(63, 224, 255, 0.18),
+    inset 0 0 28px rgba(63, 224, 255, 0.06);
+  color: var(--text);
+}
+
+/* Open: unfold from a horizontal line in the middle. Close: fold back. */
+.hud--in {
+  animation: hud-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hud--out {
+  animation: hud-out 180ms ease-in both;
+}
+@keyframes hud-in {
+  from {
+    opacity: 0;
+    clip-path: inset(48% 0 48% 0 round 6px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 6px);
+  }
+}
+@keyframes hud-out {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 6px);
+  }
+  to {
+    opacity: 0;
+    clip-path: inset(48% 0 48% 0 round 6px);
+  }
+}
+
+/* ---- Decorative frame ---- */
+.hud-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+/* Fine horizontal scan lines over everything */
+.hud-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(63, 224, 255, 0.045) 0 1px,
+    transparent 1px 3px
+  );
+}
+.hud-bracket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--hud-cyan);
+  filter: drop-shadow(0 0 3px rgba(63, 224, 255, 0.8));
+}
+.hud-bracket--tl {
+  top: 3px;
+  left: 3px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  transform-origin: top left;
+}
+.hud-bracket--tr {
+  top: 3px;
+  right: 3px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  transform-origin: top right;
+}
+.hud-bracket--bl {
+  bottom: 3px;
+  left: 3px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  transform-origin: bottom left;
+}
+.hud-bracket--br {
+  bottom: 3px;
+  right: 3px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  transform-origin: bottom right;
+}
+.hud--in .hud-bracket {
+  animation: bracket-in 360ms ease-out both;
+}
+@keyframes bracket-in {
+  from {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+/* A soft band of light drifting slowly down the panel */
+.hud-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -60px;
+  height: 60px;
+  background: linear-gradient(to bottom, transparent, rgba(63, 224, 255, 0.07), transparent);
+  animation: hud-sweep 7s linear infinite;
+}
+@keyframes hud-sweep {
+  to {
+    transform: translateY(500px);
+  }
+}
+
+/* ---- Header: [mini helmet] [clock] [+] ---- */
+.hud-header {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 30px 1fr 30px;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 8px 12px;
+  cursor: grab;
+  touch-action: none;
+}
+.hud-header::after {
+  /* glowing divider under the header */
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(63, 224, 255, 0.55), transparent);
+}
+
+.hud-icon-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(63, 224, 255, 0.3);
+  border-radius: 4px;
+  background: rgba(63, 224, 255, 0.06);
+  color: var(--hud-amber);
+  cursor: pointer;
+  transition:
+    background 120ms,
+    box-shadow 120ms;
+}
+.hud-icon-btn:hover {
+  background: rgba(63, 224, 255, 0.14);
+  box-shadow: 0 0 8px rgba(63, 224, 255, 0.4);
+}
+.hud-icon-btn:focus-visible {
+  outline: 1px solid var(--hud-cyan);
+  outline-offset: 2px;
+}
+.hud-mini .helmet-svg {
+  width: 20px;
+  height: 24px;
+  filter: none;
+}
+.hud-add {
+  font: 700 18px/1 'Orbitron', sans-serif;
+  padding-bottom: 2px;
+}
+
+.hud-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+  font-family: 'Share Tech Mono', monospace;
+}
+.hud-time {
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--hud-cyan);
+  text-shadow: 0 0 6px rgba(63, 224, 255, 0.6);
+}
+.hud-date {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+/* ---- Body: scrolls vertically INSIDE the fixed panel, never sideways ---- */
+.hud-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 16px;
+}
+.hud-body::-webkit-scrollbar {
+  width: 4px;
+}
+.hud-body::-webkit-scrollbar-thumb {
+  background: rgba(63, 224, 255, 0.4);
+  border-radius: 2px;
+}
+
+.hud-label {
+  margin: 0 0 8px;
+  font: 700 9px/1 'Orbitron', sans-serif;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--hud-amber);
+}
+/* Leave room at the bottom so the undo toast never hides the last task. */
+.hud-body--toast {
+  padding-bottom: 56px;
+}
+.hud-add:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+.hud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.hud-dot--not-started {
+  background: var(--status-not-started);
+}
+.hud-dot--in-progress {
+  background: var(--status-in-progress);
+}
+.hud-dot--completed {
+  background: var(--status-completed);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud--in,
+  .hud--out,
+  .hud--in .hud-bracket,
+  .hud-sweep {
+    animation: none;
+  }
+}

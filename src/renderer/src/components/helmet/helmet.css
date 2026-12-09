@@ -1,0 +1,110 @@
+/* Collapsed widget: 104 x 124 window. Helmet 72 x 84, badges in an arc above. */
+.helmet-widget {
+  position: relative;
+  width: 104px;
+  height: 124px;
+  animation: helmet-in 200ms ease-out both;
+}
+@keyframes helmet-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.helmet-button {
+  position: absolute;
+  left: 16px;
+  top: 26px;
+  width: 72px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 40% 40% 30% 30%; /* roughly helmet-shaped focus ring */
+  cursor: grab;
+  touch-action: none; /* let our pointer code own touch/pen drags too */
+}
+.helmet-button:active {
+  cursor: grabbing;
+}
+.helmet-button:focus-visible {
+  outline: 1px solid var(--hud-cyan);
+  outline-offset: 3px;
+}
+
+.helmet-svg {
+  display: block;
+  filter: drop-shadow(0 0 6px rgba(170, 210, 255, 0.35));
+  transition: transform 120ms ease;
+}
+.helmet-button:hover .helmet-svg {
+  transform: scale(1.04);
+}
+
+/* Idle: the eyes "breathe" slowly. */
+.helmet-visor {
+  animation: visor-breathe 3.2s ease-in-out infinite;
+}
+@keyframes visor-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Idle: a thin light sweep crosses the eyes every few seconds.
+   SVG elements accept CSS transforms; units are the SVG's own grid units. */
+.helmet-visor-scan {
+  animation: visor-scan 4.5s ease-in-out infinite;
+}
+@keyframes visor-scan {
+  0% {
+    transform: translateX(0);
+  }
+  45%,
+  100% {
+    transform: translateX(86px);
+  }
+}
+
+/* ---- Badges ---- */
+.badge {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%); /* x/y props are the badge centre */
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--badge-ring);
+  font: 700 9px/1 'Orbitron', sans-serif;
+  color: var(--badge-ring);
+  pointer-events: none; /* clicks/drags fall through to the helmet */
+}
+.badge--small {
+  font-size: 7px;
+}
+.badge--not-started {
+  background: var(--status-not-started);
+  box-shadow: 0 0 6px rgba(143, 163, 184, 0.7);
+}
+.badge--in-progress {
+  background: var(--status-in-progress);
+  box-shadow: 0 0 6px rgba(255, 176, 32, 0.7);
+}
+.badge--completed {
+  background: var(--status-completed);
+  box-shadow: 0 0 6px rgba(46, 229, 157, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helmet-widget,
+  .helmet-visor,
+  .helmet-visor-scan {
+    animation: none;
+  }
+}

@@ -1,0 +1,74 @@
+// System tray icon + the app's menu.
+//
+// The widget has no taskbar button, no dock icon and no title bar, so the
+// tray is how users quit, hide or configure it. The SAME menu also opens when
+// right-clicking the widget, because some Linux desktops (e.g. GNOME) hide tray
+// icons unless an extension is installed: users must never get stuck.
+import { app, BrowserWindow, ipcMain, Menu, Tray } from 'electron'
+// `?asset` = electron-vite gives us a real file path that works both in dev
+// and in the packaged app. Electron picks tray@2x.png automatically on HiDPI.
+import trayIcon from '../../resources/tray.png?asset'
+import { APP_NAME, IPC, STATUS } from '../shared/constants.js'
+import { getSetting, setSetting } from './settings.js'
+import { canAutoLaunch, isAutoLaunchOn, setAutoLaunch } from './autoLaunch.js'
+import { applyAlwaysOnTop, getWindow, resetPosition, toggleVisible } from './window.js'
+
+let tray = null
+
+// Built fresh each time it opens, so checkmarks and labels are always current.
+function buildMenu() {
+  const visible = getWindow()?.isVisible() ?? false
+  const autoOk = canAutoLaunch()
+
+  return Menu.buildFromTemplate([
+    { label: visible ? 'Hide widget' : 'Show widget', click: toggleVisible },
+    { type: 'separator' },
+    {
+      label: 'Always on top',
+      type: 'checkbox',
+      checked: getSetting('alwaysOnTop'),
+      click: (item) => {
+        setSetting('alwaysOnTop', item.checked)
+        applyAlwaysOnTop(item.checked)
+      }
+    },
+    {
+      label: autoOk ? 'Launch at login' : 'Launch at login (installed app only)',
+      type: 'checkbox',
+      enabled: autoOk,
+      checked: isAutoLaunchOn(),
+      click: (item) => setAutoLaunch(item.checked)
+    },
+    { label: 'Reset position', click: resetPosition },
+    { type: 'separator' },
+    { label: `Quit ${APP_NAME}`, click: () => app.quit() }
+  ])
+}
+
+export function refreshTrayMenu() {
+  tray?.setContextMenu(buildMenu())
+}
+
+export function createTray() {
+  tray = new Tray(trayIcon)
+  tray.setToolTip(APP_NAME)
+  refreshTrayMenu()
+  // Windows/Linux: left-click toggles the widget (macOS opens the menu instead).
+  tray.on('click', toggleVisible)
+}
+
+// Hovering the tray icon shows a quick summary.
+export function updateTrayTooltip(tasks) {
+  if (!tray) return
+  const n = (s) => tasks.filter((t) => t.status === s).length
+  tray.setToolTip(
+    `${APP_NAME}\n${n(STATUS.NOT_STARTED)} not started · ${n(STATUS.IN_PROGRESS)} in progress · ${n(STATUS.COMPLETED)} done`
+  )
+}
+
+// Right-click on the widget -> the same menu, at the cursor.
+export function registerMenuHandlers() {
+  ipcMain.on(IPC.SHOW_MENU, (event) => {
+    buildMenu().popup({ window: BrowserWindow.fromWebContents(event.sender) })
+  })
+}

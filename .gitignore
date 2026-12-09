@@ -1,0 +1,18 @@
+# Dependencies: reinstalled with `npm install`
+node_modules/
+
+# Build output: regenerated with `npm run build` / packaging
+out/
+dist/
+
+# Logs and OS clutter
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local environment / secrets (code-signing certs etc. must never be committed)
+.env
+.env.*
+*.p12
+*.pfx

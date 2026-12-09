@@ -1,0 +1,42 @@
+// Values shared by main, preload and renderer. Keeping them in one place means
+// a typo in a channel name becomes an import error instead of a silent no-op.
+
+// The name users see (tray, menu, login items). Change it here only.
+export const APP_NAME = 'ASH To-Do'
+
+// IPC channel names.
+export const IPC = {
+  DRAG_START: 'widget:drag-start', // renderer -> main (send, no reply)
+  DRAG_END: 'widget:drag-end', // renderer -> main (send, no reply)
+  SET_MODE: 'widget:set-mode', // renderer -> main (invoke, awaits the resize)
+  SHOW_MENU: 'widget:show-menu', // renderer -> main (send): right-click menu
+  TASKS_LIST: 'tasks:list', // renderer -> main (invoke) -> Task[]
+  TASKS_APPLY: 'tasks:apply' // renderer -> main (invoke) -> { tasks, id }
+}
+
+// The two window sizes. The expanded window includes an 8px transparent margin
+// around the 304 x 424 panel so its glow is not clipped.
+export const MODE = {
+  COLLAPSED: 'collapsed',
+  EXPANDED: 'expanded'
+}
+export const SIZES = {
+  [MODE.COLLAPSED]: { width: 104, height: 124 },
+  [MODE.EXPANDED]: { width: 320, height: 440 }
+}
+
+// The three task statuses, in their natural order.
+export const STATUS = {
+  NOT_STARTED: 'not_started',
+  IN_PROGRESS: 'in_progress',
+  COMPLETED: 'completed'
+}
+// Clicking a status chip moves to the next one, wrapping back to the start.
+export const STATUS_ORDER = [STATUS.NOT_STARTED, STATUS.IN_PROGRESS, STATUS.COMPLETED]
+export const STATUS_LABEL = {
+  [STATUS.NOT_STARTED]: 'Not started',
+  [STATUS.IN_PROGRESS]: 'In progress',
+  [STATUS.COMPLETED]: 'Completed'
+}
+
+export const TITLE_MAX = 140 // characters

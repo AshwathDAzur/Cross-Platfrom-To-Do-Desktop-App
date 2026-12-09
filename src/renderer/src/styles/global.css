@@ -1,0 +1,38 @@
+/* Everything the page does NOT paint stays see-through,
+   because the window was created with transparent: true. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden; /* never show scrollbars on the window itself */
+  user-select: none; /* a widget should not select text while dragging */
+}
+
+.widget {
+  position: relative; /* the HUD panel is positioned inside this */
+  width: 100%;
+  height: 100%;
+}
+
+/* Hidden visually, still read by screen readers (e.g. form field names). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Phase 1 used `-webkit-app-region: drag` here. It is gone on purpose:
+   drag regions swallow clicks, and the helmet must be clickable.
+   Dragging now lives in hooks/useWindowDrag.js + main/drag.js. */
