@@ -15,8 +15,25 @@ import { APP_NAME, IPC, STATUS } from '../shared/constants.js'
 import { getSetting, setSetting } from './settings.js'
 import { canAutoLaunch, isAutoLaunchOn, setAutoLaunch } from './autoLaunch.js'
 import { applyAlwaysOnTop, getWindow, resetPosition, toggleVisible } from './window.js'
+import { canUpdate, checkForUpdates, getUpdateState, installNow } from './updater.js'
 
 let tray = null
+
+// One menu item whose label follows the updater's state (see updater.js).
+function updateItem() {
+  if (!canUpdate()) return { label: 'Check for updates (installed app only)', enabled: false }
+  const s = getUpdateState()
+  switch (s.phase) {
+    case 'checking':
+      return { label: 'Checking for updates…', enabled: false }
+    case 'downloading':
+      return { label: `Downloading v${s.version}… ${s.percent}%`, enabled: false }
+    case 'ready':
+      return { label: `Restart to update to v${s.version}`, click: installNow }
+    default:
+      return { label: 'Check for updates', click: () => checkForUpdates({ manual: true }) }
+  }
+}
 
 // Built fresh each time it opens, so checkmarks and labels are always current.
 function buildMenu() {
@@ -43,6 +60,9 @@ function buildMenu() {
       click: (item) => setAutoLaunch(item.checked)
     },
     { label: 'Reset position', click: resetPosition },
+    { type: 'separator' },
+    updateItem(),
+    { label: `Version ${app.getVersion()}`, enabled: false },
     { type: 'separator' },
     { label: `Quit ${APP_NAME}`, click: () => app.quit() }
   ])

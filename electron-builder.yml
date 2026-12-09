@@ -29,6 +29,18 @@ asarUnpack:
 # replaces spaces in release file names, which would break auto-update links.
 artifactName: ASH-To-Do-${version}-${os}-${arch}.${ext}
 
+# Where releases live. This does two jobs:
+#  1. CI uploads installers + latest*.yml here (`--publish always`, step 6).
+#  2. It is baked into the app as resources/app-update.yml, which is how the
+#     installed app's auto-updater knows where to look for new versions.
+# releaseType draft: uploads go to a DRAFT release that only you can see;
+# users and the updater see nothing until you press "Publish" on GitHub.
+publish:
+  provider: github
+  owner: AshwathDAzur
+  repo: Cross-Platfrom-To-Do-Desktop-App
+  releaseType: draft
+
 # ---------------------------------------------------------------- Windows ---
 win:
   target:
@@ -36,7 +48,8 @@ win:
       arch: [x64]
 
 # NSIS = the installer program. One-click + per-user: no wizard, no admin
-# prompt, installs to %LOCALAPPDATA%\Programs\ASH To-Do. Updates then also
+# prompt, installs to %LOCALAPPDATA%\Programs\hud-todo-widget (the folder is
+# named after package.json "name"; users only see "ASH To-Do"). Updates then also
 # install without any admin (UAC) prompt.
 nsis:
   oneClick: true

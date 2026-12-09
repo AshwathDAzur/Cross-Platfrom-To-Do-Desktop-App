@@ -4,6 +4,7 @@
 //   drag.js    dragging
 //   tasks.js   task storage (the source of truth) + its IPC
 //   tray.js    tray icon + menu (also the right-click menu)
+//   updater.js auto-update from GitHub Releases (installed app only)
 import { app, BrowserWindow } from 'electron'
 import path from 'node:path'
 import { APP_ID } from '../shared/constants.js'
@@ -11,6 +12,7 @@ import { createWidgetWindow, registerWindowHandlers, savePosition, showWidget } 
 import { registerDragHandlers } from './drag.js'
 import { onTasksChanged, registerTaskHandlers } from './tasks.js'
 import { createTray, refreshTrayMenu, registerMenuHandlers, updateTrayTooltip } from './tray.js'
+import { initUpdater, onUpdateStateChange } from './updater.js'
 
 const isLinux = process.platform === 'linux'
 
@@ -54,6 +56,9 @@ if (!app.requestSingleInstanceLock()) {
       // Keep the tray's "Show/Hide widget" label in sync.
       win.on('show', refreshTrayMenu)
       win.on('hide', refreshTrayMenu)
+      // Auto-update (installed app only): keep the menu's update item current.
+      onUpdateStateChange(refreshTrayMenu)
+      initUpdater()
     }
     // Linux: some compositors draw a black box instead of transparency if the
     // window is created immediately at startup; a short delay avoids it.

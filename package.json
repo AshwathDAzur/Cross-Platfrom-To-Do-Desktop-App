@@ -19,11 +19,11 @@
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "setup:electron": "node node_modules/electron/install.js",
-    "pack": "electron-vite build && electron-builder --dir",
-    "dist": "electron-vite build && electron-builder",
-    "dist:win": "electron-vite build && electron-builder --win",
-    "dist:mac": "electron-vite build && electron-builder --mac",
-    "dist:linux": "electron-vite build && electron-builder --linux"
+    "pack": "electron-vite build && electron-builder --dir --publish never",
+    "dist": "electron-vite build && electron-builder --publish never",
+    "dist:win": "electron-vite build && electron-builder --win --publish never",
+    "dist:mac": "electron-vite build && electron-builder --mac --publish never",
+    "dist:linux": "electron-vite build && electron-builder --linux --publish never"
   },
   "devDependencies": {
     "@fontsource/orbitron": "^5.3.1",
@@ -37,5 +37,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }
