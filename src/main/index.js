@@ -5,12 +5,24 @@
 //   tasks.js   task storage (the source of truth) + its IPC
 //   tray.js    tray icon + menu (also the right-click menu)
 import { app, BrowserWindow } from 'electron'
+import path from 'node:path'
+import { APP_ID } from '../shared/constants.js'
 import { createWidgetWindow, registerWindowHandlers, savePosition, showWidget } from './window.js'
 import { registerDragHandlers } from './drag.js'
 import { onTasksChanged, registerTaskHandlers } from './tasks.js'
 import { createTray, refreshTrayMenu, registerMenuHandlers, updateTrayTooltip } from './tray.js'
 
 const isLinux = process.platform === 'linux'
+
+// Keep the data folder where it has always been. Electron names this folder
+// after productName ("ASH To-Do") but our tasks have lived in "hud-todo-widget"
+// since Phase 5. Must run before anything touches userData: the store, and the
+// single-instance lock below, which keeps its lock file there.
+app.setPath('userData', path.join(app.getPath('appData'), 'hud-todo-widget'))
+
+// Windows ties taskbar entries, notifications and the installer's shortcuts
+// together through this ID. It must equal "appId" in electron-builder.yml.
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID)
 
 // Linux + Wayland: apps may not read the cursor position or move their own
 // windows, so dragging and "remember position" would silently break. Running

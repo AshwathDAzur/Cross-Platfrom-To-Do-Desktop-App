@@ -4,6 +4,11 @@
 // The name users see (tray, menu, login items). Change it here only.
 export const APP_NAME = 'ASH To-Do'
 
+// Permanent identity of the app (Windows AppUserModelID, macOS bundle ID).
+// Never change it after a release: installs would treat it as a new app.
+// Must match "appId" in electron-builder.yml.
+export const APP_ID = 'com.ashwathdazur.ashtodo'
+
 // IPC channel names.
 export const IPC = {
   DRAG_START: 'widget:drag-start', // renderer -> main (send, no reply)

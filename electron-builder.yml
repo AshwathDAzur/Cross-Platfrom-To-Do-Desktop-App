@@ -1,0 +1,77 @@
+# electron-builder: turns the built app (out/) into installers for each OS.
+# Run with `npm run dist:win` (or dist:mac / dist:linux); results go to dist/.
+# Reference: https://www.electron.build/configuration
+
+# Permanent identity: Windows AppUserModelID + macOS bundle ID.
+# NEVER change after the first release. Must match APP_ID in src/shared/constants.js.
+appId: com.ashwathdazur.ashtodo
+# productName (the visible name) is read from package.json.
+copyright: Copyright © 2026 Ashwath Kumaran
+
+directories:
+  buildResources: build   # installer-only files (icon.png); NOT shipped in the app
+  output: dist            # where installers are written
+
+# What goes INSIDE the app. electron-builder always adds package.json and the
+# production "dependencies" (currently none: everything is bundled into out/).
+files:
+  - out/**/*
+  - resources/**/*
+
+# Everything above is packed into one archive, app.asar. The tray icon is
+# loaded by native OS code that cannot look inside an asar, so resources/ is
+# also kept as real files in app.asar.unpacked/. The `?asset&asarUnpack`
+# import in src/main/tray.js points at that unpacked copy.
+asarUnpack:
+  - resources/**
+
+# Every installer file is named ASH-To-Do-<something>. No spaces: GitHub
+# replaces spaces in release file names, which would break auto-update links.
+artifactName: ASH-To-Do-${version}-${os}-${arch}.${ext}
+
+# ---------------------------------------------------------------- Windows ---
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+
+# NSIS = the installer program. One-click + per-user: no wizard, no admin
+# prompt, installs to %LOCALAPPDATA%\Programs\ASH To-Do. Updates then also
+# install without any admin (UAC) prompt.
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: ASH-To-Do-Setup-${version}.${ext}
+  shortcutName: ASH To-Do
+  uninstallDisplayName: ASH To-Do
+  createDesktopShortcut: false     # a widget lives in the tray, not on the desktop
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false  # uninstalling keeps your tasks
+
+# ------------------------------------------------------------------ macOS ---
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg   # what people download and drag to Applications
+      arch: [x64, arm64]
+    - target: zip   # what the auto-updater downloads (it can't use a dmg)
+      arch: [x64, arm64]
+  # LSUIElement = "agent app": no Dock icon and no menu bar, from the very first
+  # frame. (app.dock.hide() in index.js does the same, but only after startup.)
+  extendInfo:
+    LSUIElement: true
+
+dmg:
+  artifactName: ASH-To-Do-${version}-mac-${arch}.${ext}
+
+# ------------------------------------------------------------------ Linux ---
+linux:
+  category: Utility
+  synopsis: HUD-style desktop to-do widget
+  maintainer: Ashwath Kumaran <133746692+AshwathDAzur@users.noreply.github.com>
+  target:
+    - target: AppImage   # one portable file, runs on any distro, can self-update
+      arch: [x64]
+    - target: deb        # Debian/Ubuntu package (updated by reinstalling)
+      arch: [x64]

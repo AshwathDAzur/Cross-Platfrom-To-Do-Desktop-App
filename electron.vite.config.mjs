@@ -9,9 +9,13 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   main: {
     build: {
-      // Dependencies are normally left out of the main bundle and loaded from
-      // node_modules at runtime. electron-store is ESM-only while our main
-      // bundle is CommonJS, so we bundle it IN instead to avoid the mismatch.
+      // Packages under "dependencies" in package.json are left OUT of the main
+      // bundle and loaded from node_modules at runtime; electron-builder ships
+      // exactly those packages inside the installed app. Everything else
+      // (React, fonts, electron-store) is bundled into out/ at build time, so
+      // it lives in devDependencies and adds nothing to the installer.
+      // electron-store stays excluded as a safety net: it is ESM-only and our
+      // main bundle is CommonJS, so it must always be bundled.
       externalizeDeps: { exclude: ['electron-store'] }
     }
   },

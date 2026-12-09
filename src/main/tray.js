@@ -6,8 +6,11 @@
 // icons unless an extension is installed: users must never get stuck.
 import { app, BrowserWindow, ipcMain, Menu, Tray } from 'electron'
 // `?asset` = electron-vite gives us a real file path that works both in dev
-// and in the packaged app. Electron picks tray@2x.png automatically on HiDPI.
-import trayIcon from '../../resources/tray.png?asset'
+// and in the packaged app. `&asarUnpack` makes that path point at the copy in
+// app.asar.unpacked/ (see asarUnpack in electron-builder.yml): the OS tray
+// code reads the PNG itself and cannot see inside the app.asar archive.
+// Electron picks tray@2x.png automatically on HiDPI.
+import trayIcon from '../../resources/tray.png?asset&asarUnpack'
 import { APP_NAME, IPC, STATUS } from '../shared/constants.js'
 import { getSetting, setSetting } from './settings.js'
 import { canAutoLaunch, isAutoLaunchOn, setAutoLaunch } from './autoLaunch.js'
