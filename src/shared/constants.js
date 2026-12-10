@@ -22,7 +22,9 @@ export const IPC = {
   TASKS_APPLY: 'tasks:apply', // renderer -> main (invoke) -> { tasks, id }
   THEME_GET: 'theme:get', // renderer -> main (invoke) -> current theme
   THEME_SET: 'theme:set', // renderer -> main (invoke): switch theme
-  THEME_CHANGED: 'theme:changed' // main -> renderer (send): theme switched
+  THEME_CHANGED: 'theme:changed', // main -> renderer (send): theme switched
+  BUBBLE_ACTION: 'bubble:action', // speech cloud -> main (send): done/later/...
+  BUBBLE_SIDE: 'bubble:side' // main -> speech cloud (send): which side it sits on
 }
 
 // Look of the widget. HUD = helmet + digital panel; EXPLORER = Mango the
@@ -62,3 +64,16 @@ export const STATUS_LABEL = {
 }
 
 export const TITLE_MAX = 140 // characters
+
+// The wellness speech cloud: its own small window next to the widget.
+export const BUBBLE_SIZE = { width: 204, height: 104 }
+export const BUBBLE_SHOW_MS = 30_000 // closes by itself after 30 s (paused on hover)
+// Which side of the widget the cloud sits on. The tail points the other way.
+export const BUBBLE_SIDE = { LEFT: 'left', RIGHT: 'right' }
+// What ended a reminder. Only "later" changes anything (asks again soon).
+export const BUBBLE_ACTION = {
+  DONE: 'done', // "Done" button
+  LATER: 'later', // "Later" button
+  DISMISS: 'dismiss', // clicked the cloud itself
+  TIMEOUT: 'timeout' // 30 s passed
+}

@@ -1,0 +1,135 @@
+/* The wellness speech cloud. Small on purpose: a gentle nudge, not a pop-up. */
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bubble {
+  position: relative;
+  width: 204px;
+  height: 104px;
+  font: 600 12.5px/1.14 'Crimson Pro', Georgia, serif;
+  color: #3b2a1a; /* ink */
+  animation: bubble-in 220ms ease-out both;
+}
+.bubble.leaving {
+  animation: bubble-out 160ms ease-in both;
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+}
+@keyframes bubble-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* The cloud shape. Its tail points right; flipped when the cloud sits to the
+   right of the widget (so the tail points left, at Mango). */
+.bubble-cloud {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(26, 18, 8, 0.35));
+}
+.bubble-cloud.flipped {
+  transform: scaleX(-1);
+}
+.bubble-cloud path {
+  fill: #fffdf6; /* warm paper white */
+  stroke: #8a6a3e; /* brown ink */
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+
+/* Text + buttons, kept inside the cloud's body (not over the tail). */
+.bubble-body {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  width: 158px;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.bubble[data-side='right'] .bubble-body {
+  left: 28px;
+}
+
+.bubble-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bubble-icon {
+  flex: none;
+}
+.bubble-msg p {
+  margin: 0;
+  /* Messages are 49 characters at most; 3 lines is the safe maximum. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bubble-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.bubble-btn {
+  font: 600 11px/1 'Crimson Pro', Georgia, serif;
+  padding: 2px 9px 3px;
+  border-radius: 9px;
+  border: 1px solid #8a6a3e;
+  background: transparent;
+  color: #6f5638;
+  cursor: pointer;
+}
+.bubble-btn.done {
+  border-color: #3f7a3a;
+  background: #eef5e8;
+  color: #3f7a3a;
+}
+.bubble-btn:hover {
+  filter: brightness(0.95);
+  background: #f3e8d2;
+}
+.bubble-btn.done:hover {
+  background: #e1eed8;
+}
+.bubble-btn:focus-visible {
+  outline: 1px solid #3b2a1a;
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .bubble.leaving {
+    animation-name: bubble-fade;
+  }
+  .bubble.leaving {
+    animation-direction: reverse;
+  }
+  @keyframes bubble-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

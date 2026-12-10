@@ -28,6 +28,7 @@ let schedule = {} // { [reminderId]: dueAtMs }
 let lastShownAt = 0
 let pausedUntil = 0 // ms timestamp; 0 = not paused
 let away = false
+let isBusy = () => false // true while a reminder is still on screen
 const reminderListeners = new Set()
 const changeListeners = new Set()
 
@@ -85,6 +86,11 @@ function tick() {
     changed()
   }
   if (!isEnabled() || pausedUntil) return
+  // Never replace a reminder that is still showing; the gap starts after it.
+  if (isBusy()) {
+    lastShownAt = now
+    return
+  }
   if (now - lastShownAt < GAP_MIN * MINUTE) return // keep them spaced out
 
   const due = pickDue(schedule, offList(), now)
@@ -133,7 +139,9 @@ export function showReminderNow(id) {
 }
 
 // Call once, after the app is ready (powerMonitor needs that).
-export function initWellness() {
+// busy(): optional, returns true while a reminder is still on screen.
+export function initWellness({ busy } = {}) {
+  if (busy) isBusy = busy
   restart()
   powerMonitor.on('lock-screen', () => (away = true))
   powerMonitor.on('suspend', () => (away = true))

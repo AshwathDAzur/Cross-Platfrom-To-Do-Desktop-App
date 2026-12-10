@@ -35,5 +35,18 @@ contextBridge.exposeInMainWorld('widget', {
       ipcRenderer.on(IPC.THEME_CHANGED, handler)
       return () => ipcRenderer.removeListener(IPC.THEME_CHANGED, handler)
     }
+  },
+
+  // The wellness speech cloud (its own small window). It reports how a
+  // reminder ended (done / later / dismiss / timeout), and hears from main
+  // when it moves to the other side of the widget. Main ignores these calls
+  // from any window other than the cloud.
+  bubble: {
+    act: (action) => ipcRenderer.send(IPC.BUBBLE_ACTION, action),
+    onSide: (callback) => {
+      const handler = (_event, side) => callback(side)
+      ipcRenderer.on(IPC.BUBBLE_SIDE, handler)
+      return () => ipcRenderer.removeListener(IPC.BUBBLE_SIDE, handler)
+    }
   }
 })

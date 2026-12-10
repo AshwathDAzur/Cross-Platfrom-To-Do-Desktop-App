@@ -7,6 +7,7 @@
 //   updater.js auto-update from GitHub Releases (installed app only)
 //   theme.js   helmet/HUD vs monkey/explorer look (in memory, resets at launch)
 //   wellness.js wellness reminder scheduler (water, walk, eyes, ...)
+//   bubble.js  the speech cloud that shows a reminder next to the widget
 import { app, BrowserWindow } from 'electron'
 import path from 'node:path'
 import { APP_ID } from '../shared/constants.js'
@@ -16,7 +17,8 @@ import { onTasksChanged, registerTaskHandlers } from './tasks.js'
 import { createTray, refreshTrayMenu, registerMenuHandlers, updateTrayTooltip } from './tray.js'
 import { initUpdater, onUpdateStateChange } from './updater.js'
 import { onThemeChange, registerThemeHandlers } from './theme.js'
-import { initWellness, onWellnessChange } from './wellness.js'
+import { initWellness, onReminder, onWellnessChange } from './wellness.js'
+import { initBubble, isBubbleOpen, showBubble } from './bubble.js'
 
 const isLinux = process.platform === 'linux'
 
@@ -66,10 +68,12 @@ if (!app.requestSingleInstanceLock()) {
       // The tray's "Switch to …" label follows the theme.
       onThemeChange(refreshTrayMenu)
       initUpdater()
-      // Wellness reminders: start the timers; keep the tray submenu current.
-      // (Phase 2 adds the speech cloud that shows them; for now dev logs them.)
+      // Wellness reminders: start the timers; show each one in the speech
+      // cloud next to the widget; keep the tray submenu current.
+      initBubble(win)
+      onReminder(showBubble)
       onWellnessChange(refreshTrayMenu)
-      initWellness()
+      initWellness({ busy: isBubbleOpen })
     }
     // Linux: some compositors draw a black box instead of transparency if the
     // window is created immediately at startup; a short delay avoids it.
