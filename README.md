@@ -133,6 +133,16 @@ electron-builder.yml   installer settings for all three OSes
 
 It's plain JSON. Delete it to start fresh.
 
+## Contributing
+
+Start with [CLAUDE.md](CLAUDE.md): the project rules, commands and working style in one page. Then:
+
+- [docs/architecture.md](docs/architecture.md): processes, modules, IPC channels, data shape, windows
+- [docs/workflow.md](docs/workflow.md): how features are planned, built in phases, verified and released
+- [docs/history.md](docs/history.md): every feature and release so far, with lessons learned
+- [docs/decisions/](docs/decisions/README.md): why things are the way they are (ADRs)
+- [.claude/skills/](.claude/skills/): step-by-step guides for recurring jobs (phased features, testing in the real app, releases, IPC, reminders, theming). Claude Code loads them automatically.
+
 ## Platform notes
 
 - **Windows:** the tray icon may start hidden under the **^** overflow arrow; drag it onto the taskbar to keep it visible.

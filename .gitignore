@@ -16,3 +16,6 @@ Thumbs.db
 .env.*
 *.p12
 *.pfx
+
+# Personal Claude Code settings (the shared ones live in .claude/skills)
+.claude/settings.local.json
