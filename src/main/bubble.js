@@ -11,10 +11,13 @@
 //   - Follows the widget while it is dragged; closes if the widget is hidden.
 //   - The page closes itself after 30 s (paused while hovered) or on a click,
 //     and tells main which button was used. A safety net closes it anyway.
+//   - Tells the widget when a reminder opens and closes, so Mango (or the
+//     helmet) can "say" it. Follows theme switches: cloud <-> HUD box.
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import { BUBBLE_ACTION, BUBBLE_SHOW_MS, BUBBLE_SIDE, BUBBLE_SIZE, IPC, MODE, SIZES } from '../shared/constants.js'
 import { getWindow } from './window.js'
+import { getTheme, onThemeChange } from './theme.js'
 import { snoozeReminder } from './wellness.js'
 
 const isMac = process.platform === 'darwin'
@@ -69,11 +72,16 @@ function placeBeside(w) {
 const isOpen = () => Boolean(bubble && !bubble.isDestroyed())
 export const isBubbleOpen = isOpen
 
+// Let the widget know, so the face can talk while the cloud is open.
+const setSpeaking = (on) => getWindow()?.webContents.send(IPC.SPEAKING, on)
+
 export function closeBubble() {
   clearTimeout(safetyTimer)
-  if (isOpen()) bubble.destroy()
+  const wasOpen = isOpen()
+  if (wasOpen) bubble.destroy()
   bubble = null
   current = null
+  if (wasOpen) setSpeaking(false)
 }
 
 // Show a reminder. Returns false if there is no visible widget to speak from.
@@ -112,17 +120,22 @@ export function showBubble({ id, text }) {
   if (isMac) bubble.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
 
   const win = bubble
-  win.once('ready-to-show', () => !win.isDestroyed() && win.showInactive())
+  win.once('ready-to-show', () => {
+    if (win.isDestroyed()) return
+    win.showInactive()
+    setSpeaking(true) // the face starts "saying" it as the cloud appears
+  })
   win.on('closed', () => {
     if (bubble === win) {
       bubble = null
       current = null
+      setSpeaking(false)
     }
   })
 
   // The message travels in the URL: it is ours (from shared/reminders.js),
   // and the page needs it before its first paint.
-  const query = { id, text, side }
+  const query = { id, text, side, theme: getTheme() }
   if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/bubble.html?${new URLSearchParams(query)}`)
   } else {
@@ -151,6 +164,8 @@ export function initBubble(widget) {
   widget.on('resize', follow)
   widget.on('hide', closeBubble)
   widget.on('closed', closeBubble)
+  // Switched helmet <-> monkey while a reminder is showing: restyle it.
+  onThemeChange((theme) => isOpen() && bubble.webContents.send(IPC.THEME_CHANGED, theme))
 
   const actions = new Set(Object.values(BUBBLE_ACTION))
   ipcMain.on(IPC.BUBBLE_ACTION, (event, action) => {

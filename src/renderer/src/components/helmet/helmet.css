@@ -228,7 +228,62 @@
   box-shadow: 0 0 6px rgba(46, 229, 157, 0.7);
 }
 
+/* ---- Speaking (a wellness reminder just appeared in the cloud) ----
+   The face "says" the line for ~2.4 s (8 x 0.3 s), with one small hop, then
+   goes back to normal while the cloud stays open. .speaking sits on the
+   .widget root, so the small face in the panel header talks too. */
+.speaking .helmet-button {
+  animation: face-hop 450ms ease-out 1;
+}
+@keyframes face-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-5px);
+  }
+  70% {
+    transform: translateY(0);
+  }
+  85% {
+    transform: translateY(-1.5px);
+  }
+}
+.speaking .mango-mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: mango-talk 300ms ease-in-out 8;
+}
+@keyframes mango-talk {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.3) scaleX(0.85);
+  }
+}
+/* Helmet: the visor flickers as it talks, then goes back to breathing. */
+.speaking .helmet-visor {
+  animation:
+    visor-breathe 3.2s ease-in-out infinite,
+    visor-talk 300ms ease-in-out 8;
+}
+@keyframes visor-talk {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .speaking .helmet-button,
+  .speaking .mango-mouth,
+  .speaking .helmet-visor,
   .helmet-widget,
   .helmet-visor,
   .helmet-visor-scan,

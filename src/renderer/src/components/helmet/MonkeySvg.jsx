@@ -11,6 +11,7 @@
 //   mango-sparkle  the highlights in the eyes twinkle
 //   mango-banana   the banana gives a little wiggle
 //   mango-ear-l/r  ears twitch now and then
+//   mango-mouth    talks for a moment when a wellness reminder appears
 // Gradient ids are prefixed "mg-" to stay unique in the page.
 
 const FACE =
@@ -76,14 +77,16 @@ export default function MonkeySvg() {
       <ellipse cx="52.5" cy="54" rx="3.6" ry="2.2" fill="#FF8FA0" opacity="0.65" />
       <ellipse cx="33.5" cy="53" rx="1.1" ry="0.8" fill="#6A3A17" />
       <ellipse cx="38.5" cy="53" rx="1.1" ry="0.8" fill="#6A3A17" />
-      <path d="M30 58.5 Q36 66 42 58.5 Q36 61 30 58.5 Z" fill="#C2453A" />
-      <path
-        d="M30 58.5 Q36 61 42 58.5"
-        fill="none"
-        stroke="#6A3A17"
-        strokeWidth="1"
-        strokeLinecap="round"
-      />
+      <g className="mango-mouth">
+        <path d="M30 58.5 Q36 66 42 58.5 Q36 61 30 58.5 Z" fill="#C2453A" />
+        <path
+          d="M30 58.5 Q36 61 42 58.5"
+          fill="none"
+          stroke="#6A3A17"
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
+      </g>
 
       {/* Banana in a little paw, bottom right */}
       <g className="mango-banana">

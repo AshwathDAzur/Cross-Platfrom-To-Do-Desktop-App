@@ -24,7 +24,8 @@ export const IPC = {
   THEME_SET: 'theme:set', // renderer -> main (invoke): switch theme
   THEME_CHANGED: 'theme:changed', // main -> renderer (send): theme switched
   BUBBLE_ACTION: 'bubble:action', // speech cloud -> main (send): done/later/...
-  BUBBLE_SIDE: 'bubble:side' // main -> speech cloud (send): which side it sits on
+  BUBBLE_SIDE: 'bubble:side', // main -> speech cloud (send): which side it sits on
+  SPEAKING: 'wellness:speaking' // main -> widget (send): a reminder opened/closed
 }
 
 // Look of the widget. HUD = helmet + digital panel; EXPLORER = Mango the

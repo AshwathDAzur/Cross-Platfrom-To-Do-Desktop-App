@@ -1,5 +1,6 @@
 // One small ink-drawn icon per reminder (20 x 20). Unknown ids get a leaf.
-const INK = '#6f5638'
+// Lines use currentColor: brown ink in the cloud, cyan in the HUD box.
+const INK = 'currentColor'
 const line = { fill: 'none', stroke: INK, strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
 const ICONS = {

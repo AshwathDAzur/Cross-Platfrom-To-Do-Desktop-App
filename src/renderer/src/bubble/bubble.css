@@ -119,6 +119,49 @@ body,
   outline-offset: 1px;
 }
 
+/* ---- Helmet theme: a small HUD box instead of the paper cloud ---- */
+.bubble-icon {
+  color: #6f5638; /* ink for the icons' lines */
+}
+.bubble[data-theme='hud'] {
+  font: 600 13px/1.12 'Rajdhani', 'Segoe UI', sans-serif;
+  color: #d8f6ff;
+}
+.bubble[data-theme='hud'] .bubble-icon {
+  color: #3fe0ff;
+}
+.bubble[data-theme='hud'] .bubble-cloud {
+  filter: drop-shadow(0 0 3px rgba(63, 224, 255, 0.45));
+}
+.bubble[data-theme='hud'] .bubble-cloud path {
+  fill: rgba(6, 14, 22, 0.92);
+  stroke: #3fe0ff;
+  stroke-width: 1.2;
+  stroke-linejoin: miter;
+}
+.bubble[data-theme='hud'] .bubble-btn {
+  font: 600 11px/1 'Rajdhani', 'Segoe UI', sans-serif;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+  border-color: #1b7a8c;
+  color: #7fa6b3;
+}
+.bubble[data-theme='hud'] .bubble-btn.done {
+  border-color: #2ee59d;
+  background: rgba(46, 229, 157, 0.12);
+  color: #2ee59d;
+}
+.bubble[data-theme='hud'] .bubble-btn:hover {
+  filter: none;
+  background: rgba(63, 224, 255, 0.12);
+}
+.bubble[data-theme='hud'] .bubble-btn.done:hover {
+  background: rgba(46, 229, 157, 0.22);
+}
+.bubble[data-theme='hud'] .bubble-btn:focus-visible {
+  outline-color: #3fe0ff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bubble,
   .bubble.leaving {

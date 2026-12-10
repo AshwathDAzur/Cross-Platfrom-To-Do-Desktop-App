@@ -3,8 +3,10 @@
 //   Click the cloud itself -> close
 //   After 30 s -> close by itself. The countdown pauses while the mouse is
 //   over the cloud, so it never vanishes while you are reading it.
+// Two looks, following the widget's theme: a paper cloud (Mango) or a small
+// HUD box (helmet). Same size, same layout, only the shape and colours change.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BUBBLE_ACTION, BUBBLE_SHOW_MS, BUBBLE_SIDE } from '../../../shared/constants.js'
+import { BUBBLE_ACTION, BUBBLE_SHOW_MS, BUBBLE_SIDE, THEME } from '../../../shared/constants.js'
 import { ReminderIcon } from './icons.jsx'
 
 const FADE_MS = 160 // matches .bubble.leaving in bubble.css
@@ -19,8 +21,12 @@ const CLOUD_PATH =
   'A16 16 0 0 1 96 90 A16 16 0 0 1 68 90 A16 16 0 0 1 40 90 A15 15 0 0 1 14 90 ' +
   'A15 15 0 0 1 14 64 A15 15 0 0 1 14 38 A14 14 0 0 1 14 14 Z'
 
-export default function Bubble({ id, label, text, initialSide }) {
+// HUD box for the helmet: cut corners, angled tail at the same spot.
+const HUD_PATH = 'M6 18 L14 10 H182 V56 L201 66 L182 74 V86 L174 94 H6 Z'
+
+export default function Bubble({ id, label, text, initialSide, initialTheme }) {
   const [side, setSide] = useState(initialSide)
+  const [theme, setTheme] = useState(initialTheme)
   const [leaving, setLeaving] = useState(false)
   const timer = useRef(null)
   const deadline = useRef(0)
@@ -54,6 +60,8 @@ export default function Bubble({ id, label, text, initialSide }) {
 
   // Main tells us when the widget was dragged past the middle of the screen.
   useEffect(() => window.widget.bubble.onSide(setSide), [])
+  // ...and when the theme is switched while this reminder is showing.
+  useEffect(() => window.widget.theme.onChange(setTheme), [])
 
   const button = (action) => (event) => {
     event.stopPropagation() // not also a "click on the cloud"
@@ -64,6 +72,7 @@ export default function Bubble({ id, label, text, initialSide }) {
     <div
       className={`bubble${leaving ? ' leaving' : ''}`}
       data-side={side}
+      data-theme={theme}
       onMouseEnter={pauseCountdown}
       onMouseLeave={() => !done.current && startCountdown()}
     >
@@ -74,7 +83,10 @@ export default function Bubble({ id, label, text, initialSide }) {
         height="104"
         aria-hidden="true"
       >
-        <path d={CLOUD_PATH} onClick={() => finish(BUBBLE_ACTION.DISMISS)} />
+        <path
+          d={theme === THEME.HUD ? HUD_PATH : CLOUD_PATH}
+          onClick={() => finish(BUBBLE_ACTION.DISMISS)}
+        />
       </svg>
 
       <div

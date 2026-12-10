@@ -37,6 +37,14 @@ contextBridge.exposeInMainWorld('widget', {
     }
   },
 
+  // Wellness: main says when a reminder opens (true) and closes (false), so
+  // the face can "speak". Returns an unsubscribe function.
+  onSpeaking: (callback) => {
+    const handler = (_event, on) => callback(Boolean(on))
+    ipcRenderer.on(IPC.SPEAKING, handler)
+    return () => ipcRenderer.removeListener(IPC.SPEAKING, handler)
+  },
+
   // The wellness speech cloud (its own small window). It reports how a
   // reminder ended (done / later / dismiss / timeout), and hears from main
   // when it moves to the other side of the widget. Main ignores these calls
