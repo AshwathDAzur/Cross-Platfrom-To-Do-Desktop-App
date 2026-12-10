@@ -1,6 +1,11 @@
 # ASH To-Do
 
-A small HUD-style to-do widget that lives on your desktop. It sits as an armoured helmet with three live status badges; click it and it unfolds into a glowing heads-up display with a clock and your task list.
+A small to-do widget that lives on your desktop, with two looks:
+
+- **Explorer** (the default): Mango, a cheerful cartoon monkey holding a banana, opens into an old paper map with your task list.
+- **HUD**: an armoured helmet that unfolds into a glowing heads-up display.
+
+Both show three live status badges and a clock. A small button under the face switches between them.
 
 Built with Electron and React for Windows, macOS and Linux.
 
@@ -33,12 +38,13 @@ The app updates itself (Windows and AppImage): it checks GitHub shortly after st
 
 ## Features
 
-- **Desktop widget.** Frameless and transparent, so only the helmet shows. Drag it anywhere; it remembers where you left it.
-- **Status at a glance.** Three badges on the helmet count tasks that are *not started*, *in progress* and *completed*.
-- **HUD panel.** Click the helmet to expand: live time and date, corner brackets, scan lines and a subtle glow. Press <kbd>Esc</kbd> or the mini helmet to collapse.
+- **Desktop widget.** Frameless and transparent, so only the face shows. Drag it anywhere; it remembers where you left it.
+- **Two themes.** *Explorer*: Mango the monkey (blinks, twitches his ears and wiggles his banana) and an old-paper map panel with hills, a river, a dotted trail and a compass rose. *HUD*: a steel helmet and a glowing panel with corner brackets and scan lines. Switch with the small button at the bottom-right of the widget, or from the menu. Every launch starts in Explorer.
+- **Status at a glance.** Three badges above the face count tasks that are *not started*, *in progress* and *completed*.
+- **Expandable panel.** Click the face to expand: live time and date and your task list, in the same size and layout for both themes. Press <kbd>Esc</kbd> or the mini face to collapse.
 - **Tasks.** Click a status circle to cycle *Not started → In progress → Completed*. Add and edit tasks in the same panel (no popups), delete with a 5-second undo, and clear completed tasks in one click. Completed tasks sink to the bottom.
 - **Saved locally.** Tasks, position and settings are stored on your machine and survive restarts. Nothing is sent anywhere.
-- **Tray menu.** Show or hide the widget, toggle *Always on top*, *Launch at login* (installed app), *Reset position*, *Check for updates*, *What's new*, and *Quit*. The same menu opens when you right-click the widget.
+- **Tray menu.** Show or hide the widget, switch theme, toggle *Always on top*, *Launch at login* (installed app), *Reset position*, *Check for updates*, *What's new*, and *Quit*. The same menu opens when you right-click the widget.
 - **Auto-update.** New versions download in the background and install on quit (installed app).
 - **Accessible.** Full keyboard support, status shown by shape as well as colour, and animations respect the OS "reduce motion" setting.
 
@@ -97,7 +103,8 @@ Main process (Node.js)        Preload (bridge)              Renderer (React)
 
 - **Main is the source of truth.** The renderer asks for changes (`widget.tasks.apply(...)`); main validates them, applies a pure reducer shared by both processes, saves to disk and replies with the updated list.
 - **Secure by default.** `contextIsolation`, `sandbox` and no `nodeIntegration`; the page can only call the functions the preload exposes.
-- **One window, two sizes.** Expanding resizes the window away from the nearest screen edges and keeps it on-screen; collapsing puts the helmet back where it was.
+- **One window, two sizes.** Expanding resizes the window away from the nearest screen edges and keeps it on-screen; collapsing puts the face back where it was.
+- **Themes are a skin, not a second app.** Main holds the current theme in memory and tells the page when it changes. Both faces are drawn on the same 72 x 84 grid, and the map look lives in `styles/explorer.css`, which only changes colours, fonts and textures under `[data-theme='explorer']`, so the layout is identical in both themes.
 
 ### Project structure
 
@@ -140,6 +147,7 @@ It's plain JSON. Delete it to start fresh.
 - [x] Installers for Windows (`.exe`), macOS (`.dmg`) and Linux (`.AppImage` / `.deb`)
 - [x] Auto-updates via GitHub Releases
 - [x] Automated builds and releases with GitHub Actions
+- [x] Explorer theme: Mango the monkey and an old-paper map panel
 - [ ] Code signing (Windows) and signing + notarization (macOS)
 
 ## Tech stack

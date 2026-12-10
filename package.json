@@ -1,7 +1,7 @@
 {
   "name": "hud-todo-widget",
   "productName": "ASH To-Do",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "ASH To-Do: a HUD-style desktop to-do widget",
   "author": {
@@ -26,6 +26,8 @@
     "dist:linux": "electron-vite build && electron-builder --linux --publish never"
   },
   "devDependencies": {
+    "@fontsource/crimson-pro": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
     "@fontsource/orbitron": "^5.3.1",
     "@fontsource/rajdhani": "^5.3.1",
     "@fontsource/share-tech-mono": "^5.3.1",

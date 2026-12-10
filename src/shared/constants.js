@@ -25,12 +25,16 @@ export const IPC = {
   THEME_CHANGED: 'theme:changed' // main -> renderer (send): theme switched
 }
 
-// Look of the widget. HUD = helmet + digital panel (the default at every
-// launch); EXPLORER = monkey + old-paper map panel. Never saved to disk.
+// Look of the widget. HUD = helmet + digital panel; EXPLORER = Mango the
+// monkey + old-paper map panel. Never saved to disk.
 export const THEME = {
   HUD: 'hud',
   EXPLORER: 'explorer'
 }
+
+// The look every launch starts with. Main and the page both read this, so
+// changing the default is a one-word edit here.
+export const DEFAULT_THEME = THEME.EXPLORER
 
 // The two window sizes. The expanded window includes an 8px transparent margin
 // around the 304 x 424 panel so its glow is not clipped.

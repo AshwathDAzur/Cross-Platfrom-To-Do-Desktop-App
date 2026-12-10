@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import HudFrame from './HudFrame.jsx'
+import MapFrame from './MapFrame.jsx'
 import Clock from './Clock.jsx'
 import Face from '../helmet/Face.jsx'
 import TaskList from '../tasks/TaskList.jsx'
@@ -58,7 +59,9 @@ export default function HudPanel({ store, closing, onCollapse, explorer }) {
 
   return (
     <section className={`hud ${closing ? 'hud--out' : 'hud--in'}`} aria-label="Tasks">
-      <HudFrame />
+      {/* Same panel, same layout: only the decoration and the colours
+          (explorer.css) change with the theme. */}
+      {explorer ? <MapFrame /> : <HudFrame />}
 
       <header className="hud-header" {...headerDrag}>
         <button

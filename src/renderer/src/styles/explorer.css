@@ -1,0 +1,282 @@
+/* ==========================================================================
+   EXPLORER THEME: the expanded panel as an old paper map.
+
+   Every rule here starts with [data-theme='explorer'] (set on <html> by
+   useTheme), so the HUD look is untouched when the helmet is active.
+   Only colours, fonts, borders and textures change: no width, height,
+   padding or position, so the layout and every feature stay identical.
+   ========================================================================== */
+
+/* ---- Palette: inks on paper ----
+   Status colours are scoped to the panel (.hud), so the badges over the
+   collapsed face keep their usual colours. */
+[data-theme='explorer'] .hud {
+  --paper: #f2e3c2;
+  --paper-deep: #e3c993;
+  --ink: #3b2a1a;
+  --ink-soft: #6f5638;
+  --ink-red: #9e2b25;
+  --ink-blue: #2f5d7c;
+
+  --text: var(--ink);
+  --text-muted: var(--ink-soft);
+  --hud-cyan: var(--ink-blue); /* focus outlines, caret */
+  --hud-amber: var(--ink-red); /* accents: TASKS label, "+", primary button */
+
+  --status-not-started: #7d6a55; /* faded pencil */
+  --status-in-progress: #b8650f; /* ochre */
+  --status-completed: #3f7a3a; /* forest green */
+}
+
+/* ---- The sheet of paper ----
+   Layers, top to bottom: two tea stains, a fine grain made with an SVG noise
+   filter (feTurbulence), then the base paper colour. The inset shadow darkens
+   the edges, like old paper that has been handled a lot. */
+[data-theme='explorer'] .hud {
+  border: 1px solid #a88552;
+  background:
+    radial-gradient(ellipse 60% 40% at 82% 18%, rgba(150, 105, 45, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 12% 78%, rgba(150, 105, 45, 0.13), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--paper), var(--paper-deep));
+  box-shadow:
+    0 2px 10px rgba(40, 25, 10, 0.45),
+    inset 0 0 36px rgba(120, 80, 30, 0.38);
+}
+
+/* ---- Map decoration (MapFrame.jsx) ---- */
+[data-theme='explorer'] .map-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0; /* behind the header and the list */
+  pointer-events: none;
+}
+[data-theme='explorer'] .map-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[data-theme='explorer'] .map-contours path {
+  stroke: #8a6a3e;
+  stroke-width: 0.8;
+  opacity: 0.35;
+}
+[data-theme='explorer'] .map-river {
+  stroke: var(--ink-blue);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.18;
+}
+[data-theme='explorer'] .map-trail {
+  stroke: var(--ink-red);
+  stroke-width: 1.4;
+  stroke-dasharray: 1 5; /* round dots */
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+[data-theme='explorer'] .map-x {
+  stroke: var(--ink-red);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+[data-theme='explorer'] .map-compass {
+  stroke: #6f5638;
+  stroke-width: 0.8;
+  opacity: 0.4;
+}
+[data-theme='explorer'] .map-compass-star {
+  fill: #6f5638;
+}
+[data-theme='explorer'] .map-compass-star-light {
+  fill: #c9ad7d;
+}
+[data-theme='explorer'] .map-compass text {
+  font: 10px/1 'IM Fell English', serif;
+  fill: #6f5638;
+  stroke: none;
+}
+
+/* Corner marks: a thin double ink line, like a map's printed border. */
+[data-theme='explorer'] .map-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 double var(--ink-soft);
+}
+[data-theme='explorer'] .map-corner--tl {
+  top: 4px;
+  left: 4px;
+  border-top-width: 3px;
+  border-left-width: 3px;
+}
+[data-theme='explorer'] .map-corner--tr {
+  top: 4px;
+  right: 4px;
+  border-top-width: 3px;
+  border-right-width: 3px;
+}
+[data-theme='explorer'] .map-corner--bl {
+  bottom: 4px;
+  left: 4px;
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+}
+[data-theme='explorer'] .map-corner--br {
+  bottom: 4px;
+  right: 4px;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+}
+
+/* ---- Header ---- */
+[data-theme='explorer'] .hud-header::after {
+  /* an inked rule instead of a glowing line */
+  background: linear-gradient(90deg, transparent, rgba(59, 42, 26, 0.5), transparent);
+}
+[data-theme='explorer'] .hud-icon-btn {
+  border-color: rgba(111, 86, 56, 0.55);
+  background: rgba(255, 248, 230, 0.45);
+}
+[data-theme='explorer'] .hud-icon-btn:hover {
+  background: rgba(255, 248, 230, 0.8);
+  box-shadow: 0 1px 4px rgba(60, 40, 20, 0.35);
+}
+[data-theme='explorer'] .hud-add {
+  font-family: 'IM Fell English', serif;
+  font-size: 22px;
+}
+[data-theme='explorer'] .hud-time {
+  font-family: 'IM Fell English', serif;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-shadow: none;
+}
+[data-theme='explorer'] .hud-date {
+  font: italic 400 11px/1.2 'Crimson Pro', serif;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+/* ---- Body ---- */
+[data-theme='explorer'] .hud-body::-webkit-scrollbar-thumb {
+  background: rgba(111, 86, 56, 0.5);
+}
+[data-theme='explorer'] .hud-label {
+  font: 400 12px/1 'IM Fell English', serif; /* 12px tall, like the HUD label */
+  letter-spacing: 0.18em;
+}
+[data-theme='explorer'] .task-legend {
+  font: 600 12px/1 'Crimson Pro', serif; /* 12px row, same as the HUD */
+}
+
+/* ---- Task rows ---- */
+[data-theme='explorer'] .task {
+  border-bottom-color: rgba(111, 86, 56, 0.3);
+}
+[data-theme='explorer'] .task:hover {
+  background: rgba(255, 248, 230, 0.45);
+}
+@keyframes task-flash-paper {
+  from {
+    background: rgba(184, 101, 15, 0.25); /* a dab of ochre ink */
+  }
+}
+[data-theme='explorer'] .task--flash {
+  animation-name: task-flash-paper;
+}
+[data-theme='explorer'] .task-title {
+  font: 600 15px/1.2 'Crimson Pro', serif;
+  letter-spacing: 0;
+}
+[data-theme='explorer'] .task--done .task-title {
+  text-decoration-color: rgba(63, 122, 58, 0.75);
+}
+[data-theme='explorer'] .task-act:hover {
+  color: var(--ink-blue);
+  background: rgba(47, 93, 124, 0.12);
+}
+[data-theme='explorer'] .task-act--danger:hover {
+  color: var(--ink-red);
+  background: rgba(158, 43, 37, 0.12);
+}
+[data-theme='explorer'] .status-chip:hover {
+  filter: none; /* no glow on paper */
+}
+[data-theme='explorer'] .task-empty,
+[data-theme='explorer'] .task-text-btn,
+[data-theme='explorer'] .task-count {
+  font-family: 'Crimson Pro', serif;
+  font-style: italic;
+}
+[data-theme='explorer'] .task-empty {
+  font-size: 14px;
+}
+[data-theme='explorer'] .task-text-btn {
+  font-size: 13px;
+}
+
+/* ---- Add / edit form ---- */
+[data-theme='explorer'] .task-field textarea {
+  border-color: rgba(111, 86, 56, 0.5);
+  background: rgba(255, 250, 236, 0.6);
+  font: 500 16px/1.3 'Crimson Pro', serif;
+}
+[data-theme='explorer'] .task-field textarea::placeholder {
+  color: rgba(111, 86, 56, 0.6);
+}
+[data-theme='explorer'] .task-field textarea:focus {
+  border-color: var(--ink-blue);
+  box-shadow: 0 0 0 2px rgba(47, 93, 124, 0.18);
+}
+/* Form controls get a paper fill so the map art (trail, X) never shows
+   through them. */
+[data-theme='explorer'] .task-seg {
+  border-color: rgba(111, 86, 56, 0.35);
+  background: rgba(242, 227, 194, 0.92);
+}
+[data-theme='explorer'] .task-seg:hover {
+  border-color: rgba(111, 86, 56, 0.7);
+}
+[data-theme='explorer'] .task-seg.is-on {
+  background: rgba(255, 250, 236, 0.7);
+  box-shadow: none;
+}
+[data-theme='explorer'] .task-seg span {
+  font: 600 11px/1 'Crimson Pro', serif;
+}
+[data-theme='explorer'] .task-btn {
+  border-color: rgba(111, 86, 56, 0.5);
+  background: rgba(242, 227, 194, 0.92);
+  font: 400 13px/1 'IM Fell English', serif;
+  letter-spacing: 0.1em;
+}
+[data-theme='explorer'] .task-btn:hover {
+  border-color: var(--ink);
+}
+[data-theme='explorer'] .task-btn--primary {
+  border-color: var(--ink-red);
+  background: #ecd3b0; /* paper with a red tint, opaque */
+}
+[data-theme='explorer'] .task-btn--primary:hover {
+  background: #e6c6a2;
+  color: #7d1f1a;
+  border-color: #7d1f1a;
+}
+
+/* ---- Undo toast: a small paper slip ---- */
+[data-theme='explorer'] .undo-toast {
+  border-color: rgba(158, 43, 37, 0.45);
+  background: #f7ead0;
+  box-shadow: 0 2px 6px rgba(60, 40, 20, 0.3);
+  font: italic 400 14px/1 'Crimson Pro', serif;
+  letter-spacing: 0.02em;
+}
+[data-theme='explorer'] .undo-btn {
+  font: 400 12px/1 'IM Fell English', serif;
+}
+[data-theme='explorer'] .undo-btn:hover {
+  background: rgba(158, 43, 37, 0.12);
+}

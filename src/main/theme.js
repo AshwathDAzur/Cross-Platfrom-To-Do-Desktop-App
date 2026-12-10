@@ -4,12 +4,12 @@
 // Main owns it, like the tasks: the toggle button (in the page) and the tray
 // menu (in main) both ask main to switch, and main tells the page. So the two
 // can never disagree. It lives in memory only, which is why every launch
-// starts with the helmet.
+// starts with DEFAULT_THEME (Mango), whatever was chosen last time.
 import { ipcMain } from 'electron'
-import { IPC, THEME } from '../shared/constants.js'
+import { DEFAULT_THEME, IPC, THEME } from '../shared/constants.js'
 import { getWindow } from './window.js'
 
-let current = THEME.HUD
+let current = DEFAULT_THEME
 const listeners = new Set()
 
 export const getTheme = () => current
