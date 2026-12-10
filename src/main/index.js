@@ -6,6 +6,7 @@
 //   tray.js    tray icon + menu (also the right-click menu)
 //   updater.js auto-update from GitHub Releases (installed app only)
 //   theme.js   helmet/HUD vs monkey/explorer look (in memory, resets at launch)
+//   wellness.js wellness reminder scheduler (water, walk, eyes, ...)
 import { app, BrowserWindow } from 'electron'
 import path from 'node:path'
 import { APP_ID } from '../shared/constants.js'
@@ -15,6 +16,7 @@ import { onTasksChanged, registerTaskHandlers } from './tasks.js'
 import { createTray, refreshTrayMenu, registerMenuHandlers, updateTrayTooltip } from './tray.js'
 import { initUpdater, onUpdateStateChange } from './updater.js'
 import { onThemeChange, registerThemeHandlers } from './theme.js'
+import { initWellness, onWellnessChange } from './wellness.js'
 
 const isLinux = process.platform === 'linux'
 
@@ -64,6 +66,10 @@ if (!app.requestSingleInstanceLock()) {
       // The tray's "Switch to …" label follows the theme.
       onThemeChange(refreshTrayMenu)
       initUpdater()
+      // Wellness reminders: start the timers; keep the tray submenu current.
+      // (Phase 2 adds the speech cloud that shows them; for now dev logs them.)
+      onWellnessChange(refreshTrayMenu)
+      initWellness()
     }
     // Linux: some compositors draw a black box instead of transparency if the
     // window is created immediately at startup; a short delay avoids it.

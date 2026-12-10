@@ -13,6 +13,15 @@ import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from 'electron'
 import trayIcon from '../../resources/tray.png?asset&asarUnpack'
 import { APP_NAME, IPC, REPO_URL, STATUS, THEME } from '../shared/constants.js'
 import { getTheme, toggleTheme } from './theme.js'
+import { REMINDERS } from '../shared/reminders.js'
+import {
+  getWellnessState,
+  pauseWellness,
+  resumeWellness,
+  setReminderOn,
+  setWellnessEnabled,
+  showReminderNow
+} from './wellness.js'
 import { getSetting, setSetting } from './settings.js'
 import { canAutoLaunch, isAutoLaunchOn, setAutoLaunch } from './autoLaunch.js'
 import { applyAlwaysOnTop, getWindow, resetPosition, toggleVisible } from './window.js'
@@ -33,6 +42,41 @@ function updateItem() {
       return { label: `Restart to update to v${s.version}`, click: installNow }
     default:
       return { label: 'Check for updates', click: () => checkForUpdates({ manual: true }) }
+  }
+}
+
+// "every 30 min", "every 1 h", "every 1.5 h"
+const everyLabel = (min) => (min < 60 ? `every ${min} min` : `every ${min / 60} h`)
+
+// Wellness reminders submenu: master switch, one tick box per reminder,
+// pause/resume, and (dev only) a button to show one immediately.
+function wellnessItem() {
+  const s = getWellnessState()
+  const paused = s.pausedUntil > Date.now()
+  const until = new Date(s.pausedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return {
+    label: 'Wellness reminders',
+    submenu: [
+      {
+        label: 'Reminders on',
+        type: 'checkbox',
+        checked: s.enabled,
+        click: (item) => setWellnessEnabled(item.checked)
+      },
+      { type: 'separator' },
+      ...REMINDERS.map((r) => ({
+        label: `${r.label} (${everyLabel(r.everyMin)})`,
+        type: 'checkbox',
+        enabled: s.enabled,
+        checked: !s.off.includes(r.id),
+        click: (item) => setReminderOn(r.id, item.checked)
+      })),
+      { type: 'separator' },
+      paused
+        ? { label: `Paused until ${until}: resume now`, click: resumeWellness }
+        : { label: 'Pause for 1 hour', enabled: s.enabled, click: () => pauseWellness(60) },
+      ...(app.isPackaged ? [] : [{ label: 'Show a reminder now (dev)', click: () => showReminderNow() }])
+    ]
   }
 }
 
@@ -65,6 +109,7 @@ function buildMenu() {
       click: (item) => setAutoLaunch(item.checked)
     },
     { label: 'Reset position', click: resetPosition },
+    wellnessItem(),
     { type: 'separator' },
     updateItem(),
     {
