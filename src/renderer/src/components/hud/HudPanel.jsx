@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import HudFrame from './HudFrame.jsx'
 import Clock from './Clock.jsx'
-import HelmetSvg from '../helmet/HelmetSvg.jsx'
+import Face from '../helmet/Face.jsx'
 import TaskList from '../tasks/TaskList.jsx'
 import TaskForm from '../tasks/TaskForm.jsx'
 import UndoToast from '../tasks/UndoToast.jsx'
@@ -13,7 +13,7 @@ import './hud.css'
 // The expanded HUD. Inside the SAME fixed rectangle it shows either the task
 // list or the add/edit form (no popups, no extra windows).
 //   view = { name: 'list' }  |  { name: 'form', task? }   (task => editing)
-export default function HudPanel({ store, closing, onCollapse }) {
+export default function HudPanel({ store, closing, onCollapse, explorer }) {
   const [view, setView] = useState({ name: 'list' })
   const [highlightId, setHighlightId] = useState(null)
   const flashTimer = useRef(null)
@@ -65,10 +65,10 @@ export default function HudPanel({ store, closing, onCollapse }) {
           type="button"
           className="hud-icon-btn hud-mini"
           onClick={onCollapse}
-          aria-label="Collapse to helmet"
+          aria-label="Collapse"
           title="Collapse (Esc)"
         >
-          <HelmetSvg />
+          <Face explorer={explorer} />
         </button>
 
         <Clock />

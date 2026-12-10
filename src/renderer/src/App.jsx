@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Helmet from './components/helmet/Helmet.jsx'
 import HudPanel from './components/hud/HudPanel.jsx'
 import { useTasks } from './hooks/useTasks.js'
+import { useTheme } from './hooks/useTheme.js'
 import { MODE } from '../../shared/constants.js'
 
 const EXIT_MS = 180 // must match the .hud--out animation in hud.css
@@ -13,6 +14,7 @@ const EXIT_MS = 180 // must match the .hud--out animation in hud.css
 //   expanded --Esc/mini helmet--> collapsing --(exit anim, main resized)--> collapsed
 export default function App() {
   const store = useTasks() // tasks are loaded from main (and disk)
+  const { isExplorer, toggle: toggleTheme } = useTheme() // helmet vs monkey
   const [view, setView] = useState('collapsed')
   const viewRef = useRef(view) // always-current copy, for event handlers
   viewRef.current = view
@@ -58,9 +60,21 @@ export default function App() {
 
   return (
     <div className="widget" onContextMenu={onContextMenu}>
-      {view === 'collapsed' && <Helmet counts={store.counts} onActivate={expand} />}
+      {view === 'collapsed' && (
+        <Helmet
+          counts={store.counts}
+          onActivate={expand}
+          explorer={isExplorer}
+          onToggleTheme={toggleTheme}
+        />
+      )}
       {(view === 'expanded' || view === 'collapsing') && (
-        <HudPanel store={store} closing={view === 'collapsing'} onCollapse={collapse} />
+        <HudPanel
+          store={store}
+          closing={view === 'collapsing'}
+          onCollapse={collapse}
+          explorer={isExplorer}
+        />
       )}
     </div>
   )

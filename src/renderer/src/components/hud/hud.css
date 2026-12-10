@@ -168,7 +168,9 @@
   outline: 1px solid var(--hud-cyan);
   outline-offset: 2px;
 }
-.hud-mini .helmet-svg {
+/* Any face (helmet or monkey) shrinks to fit the header button. Both are drawn
+   on the same 72 x 84 grid, so one size rule fits both. */
+.hud-mini svg {
   width: 20px;
   height: 24px;
   filter: none;

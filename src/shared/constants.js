@@ -19,7 +19,17 @@ export const IPC = {
   SET_MODE: 'widget:set-mode', // renderer -> main (invoke, awaits the resize)
   SHOW_MENU: 'widget:show-menu', // renderer -> main (send): right-click menu
   TASKS_LIST: 'tasks:list', // renderer -> main (invoke) -> Task[]
-  TASKS_APPLY: 'tasks:apply' // renderer -> main (invoke) -> { tasks, id }
+  TASKS_APPLY: 'tasks:apply', // renderer -> main (invoke) -> { tasks, id }
+  THEME_GET: 'theme:get', // renderer -> main (invoke) -> current theme
+  THEME_SET: 'theme:set', // renderer -> main (invoke): switch theme
+  THEME_CHANGED: 'theme:changed' // main -> renderer (send): theme switched
+}
+
+// Look of the widget. HUD = helmet + digital panel (the default at every
+// launch); EXPLORER = monkey + old-paper map panel. Never saved to disk.
+export const THEME = {
+  HUD: 'hud',
+  EXPLORER: 'explorer'
 }
 
 // The two window sizes. The expanded window includes an 8px transparent margin

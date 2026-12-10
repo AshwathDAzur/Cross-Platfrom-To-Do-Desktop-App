@@ -71,6 +71,133 @@
   }
 }
 
+/* The monkey sits exactly where the helmet does, with a warm glow instead. */
+.monkey-svg {
+  display: block;
+  filter: drop-shadow(0 0 5px rgba(255, 200, 110, 0.35));
+  transition: transform 120ms ease;
+}
+/* Hover: a playful head tilt instead of the helmet's plain zoom. */
+.helmet-button:hover .monkey-svg {
+  transform: rotate(-5deg) scale(1.04);
+}
+
+/* Mango's idle animations. SVG parts need transform-box: fill-box so that
+   "transform-origin: center" means the centre of that part, not of the page. */
+.mango-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mango-blink 5s ease-in-out infinite;
+}
+@keyframes mango-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.12); /* eyes shut */
+  }
+}
+
+.mango-sparkle {
+  animation: mango-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes mango-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* The banana pivots around the paw holding it (bottom-left of the banana). */
+.mango-banana {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: mango-wiggle 3.6s ease-in-out infinite;
+}
+@keyframes mango-wiggle {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  78% {
+    transform: rotate(-7deg);
+  }
+  86% {
+    transform: rotate(5deg);
+  }
+  93% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* Ears: a quick twitch now and then, left and right out of step. */
+.mango-ear-l,
+.mango-ear-r {
+  transform-box: fill-box;
+  animation: mango-twitch 6s ease-in-out infinite;
+}
+.mango-ear-l {
+  transform-origin: 100% 50%; /* pivot where the ear meets the head */
+}
+.mango-ear-r {
+  transform-origin: 0% 50%;
+  animation-delay: 3s;
+}
+@keyframes mango-twitch {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0deg);
+  }
+  92% {
+    transform: rotate(-9deg);
+  }
+  96% {
+    transform: rotate(5deg);
+  }
+}
+
+/* ---- Theme toggle: bottom-right corner, below the face ----
+   18 px circle inside the 104 x 124 window (right 4, bottom 4). Dim until the
+   pointer is over the widget, so it doesn't compete with the face. */
+.theme-toggle {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--hud-cyan-dim);
+  background: rgba(6, 14, 22, 0.85);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.helmet-widget:hover .theme-toggle,
+.theme-toggle:focus-visible {
+  opacity: 1;
+}
+.theme-toggle:hover {
+  transform: scale(1.12);
+}
+.theme-toggle:focus-visible {
+  outline: 1px solid var(--hud-cyan);
+  outline-offset: 2px;
+}
+[data-theme='explorer'] .theme-toggle {
+  border-color: #8a5a2b;
+  background: rgba(244, 228, 193, 0.95); /* old paper */
+}
+
 /* ---- Badges ---- */
 .badge {
   position: absolute;
@@ -104,7 +231,15 @@
 @media (prefers-reduced-motion: reduce) {
   .helmet-widget,
   .helmet-visor,
-  .helmet-visor-scan {
+  .helmet-visor-scan,
+  .mango-eyes,
+  .mango-sparkle,
+  .mango-banana,
+  .mango-ear-l,
+  .mango-ear-r {
     animation: none;
+  }
+  .helmet-button:hover .monkey-svg {
+    transform: scale(1.04); /* no tilt either */
   }
 }

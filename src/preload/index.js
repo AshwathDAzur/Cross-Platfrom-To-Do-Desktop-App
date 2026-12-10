@@ -21,5 +21,19 @@ contextBridge.exposeInMainWorld('widget', {
   tasks: {
     list: () => ipcRenderer.invoke(IPC.TASKS_LIST),
     apply: (request) => ipcRenderer.invoke(IPC.TASKS_APPLY, request)
+  },
+
+  // Theme (helmet vs explorer monkey). Main owns it; the page asks for it,
+  // requests switches, and is told about switches made from the tray menu.
+  theme: {
+    get: () => ipcRenderer.invoke(IPC.THEME_GET),
+    set: (theme) => ipcRenderer.invoke(IPC.THEME_SET, theme),
+    // Returns an "unsubscribe" function. Only the theme string is passed on:
+    // the raw IPC event object must never reach the page.
+    onChange: (callback) => {
+      const handler = (_event, theme) => callback(theme)
+      ipcRenderer.on(IPC.THEME_CHANGED, handler)
+      return () => ipcRenderer.removeListener(IPC.THEME_CHANGED, handler)
+    }
   }
 })

@@ -5,6 +5,7 @@
 //   tasks.js   task storage (the source of truth) + its IPC
 //   tray.js    tray icon + menu (also the right-click menu)
 //   updater.js auto-update from GitHub Releases (installed app only)
+//   theme.js   helmet/HUD vs monkey/explorer look (in memory, resets at launch)
 import { app, BrowserWindow } from 'electron'
 import path from 'node:path'
 import { APP_ID } from '../shared/constants.js'
@@ -13,6 +14,7 @@ import { registerDragHandlers } from './drag.js'
 import { onTasksChanged, registerTaskHandlers } from './tasks.js'
 import { createTray, refreshTrayMenu, registerMenuHandlers, updateTrayTooltip } from './tray.js'
 import { initUpdater, onUpdateStateChange } from './updater.js'
+import { onThemeChange, registerThemeHandlers } from './theme.js'
 
 const isLinux = process.platform === 'linux'
 
@@ -48,6 +50,7 @@ if (!app.requestSingleInstanceLock()) {
     registerDragHandlers({ onDragEnd: savePosition })
     registerWindowHandlers()
     registerMenuHandlers()
+    registerThemeHandlers()
 
     const start = () => {
       const win = createWidgetWindow()
@@ -58,6 +61,8 @@ if (!app.requestSingleInstanceLock()) {
       win.on('hide', refreshTrayMenu)
       // Auto-update (installed app only): keep the menu's update item current.
       onUpdateStateChange(refreshTrayMenu)
+      // The tray's "Switch to …" label follows the theme.
+      onThemeChange(refreshTrayMenu)
       initUpdater()
     }
     // Linux: some compositors draw a black box instead of transparency if the

@@ -11,7 +11,8 @@ import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from 'electron'
 // code reads the PNG itself and cannot see inside the app.asar archive.
 // Electron picks tray@2x.png automatically on HiDPI.
 import trayIcon from '../../resources/tray.png?asset&asarUnpack'
-import { APP_NAME, IPC, REPO_URL, STATUS } from '../shared/constants.js'
+import { APP_NAME, IPC, REPO_URL, STATUS, THEME } from '../shared/constants.js'
+import { getTheme, toggleTheme } from './theme.js'
 import { getSetting, setSetting } from './settings.js'
 import { canAutoLaunch, isAutoLaunchOn, setAutoLaunch } from './autoLaunch.js'
 import { applyAlwaysOnTop, getWindow, resetPosition, toggleVisible } from './window.js'
@@ -42,6 +43,10 @@ function buildMenu() {
 
   return Menu.buildFromTemplate([
     { label: visible ? 'Hide widget' : 'Show widget', click: toggleVisible },
+    {
+      label: getTheme() === THEME.HUD ? 'Switch to explorer monkey' : 'Switch to helmet',
+      click: toggleTheme
+    },
     { type: 'separator' },
     {
       label: 'Always on top',
