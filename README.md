@@ -7,6 +7,8 @@ A small to-do widget that lives on your desktop, with two looks:
 
 Both show three live status badges and a clock. A small button under the face switches between them.
 
+Every so often the face also nudges you to look after yourself: drink water, rest your eyes, stretch, take a walk. It shows the reminder in a small speech cloud.
+
 Built with Electron and React for Windows, macOS and Linux.
 
 <p align="center">
@@ -40,11 +42,12 @@ The app updates itself (Windows and AppImage): it checks GitHub shortly after st
 
 - **Desktop widget.** Frameless and transparent, so only the face shows. Drag it anywhere; it remembers where you left it.
 - **Two themes.** *Explorer*: Mango the monkey (blinks, twitches his ears and wiggles his banana) and an old-paper map panel with hills, a river, a dotted trail and a compass rose. *HUD*: a steel helmet and a glowing panel with corner brackets and scan lines. Switch with the small button at the bottom-right of the widget, or from the menu. Every launch starts in Explorer.
+- **Wellness reminders.** Every so often the face hops, "speaks" for a moment and shows a short tip in a small speech cloud beside it (a paper cloud for Mango, a HUD box for the helmet). There are six reminders: rest your eyes (every 30 min), posture (45 min), water (1 h), stretch (1.5 h), walk (2 h) and breathe (2.5 h). Reminders come one at a time, at least 5 minutes apart, and pause while you're away from the computer. Click **Done**, or **Later** to be asked again in 10 minutes. A reminder closes by itself after 30 seconds and stays open while your mouse is over it. It never takes keyboard focus. Turn reminders on or off, or pause them for an hour, from the menu.
 - **Status at a glance.** Three badges above the face count tasks that are *not started*, *in progress* and *completed*.
 - **Expandable panel.** Click the face to expand: live time and date and your task list, in the same size and layout for both themes. Press <kbd>Esc</kbd> or the mini face to collapse.
 - **Tasks.** Click a status circle to cycle *Not started → In progress → Completed*. Add and edit tasks in the same panel (no popups), delete with a 5-second undo, and clear completed tasks in one click. Completed tasks sink to the bottom.
 - **Saved locally.** Tasks, position and settings are stored on your machine and survive restarts. Nothing is sent anywhere.
-- **Tray menu.** Show or hide the widget, switch theme, toggle *Always on top*, *Launch at login* (installed app), *Reset position*, *Check for updates*, *What's new*, and *Quit*. The same menu opens when you right-click the widget.
+- **Tray menu.** Show or hide the widget, switch theme, toggle *Always on top*, *Launch at login* (installed app), *Reset position*, *Wellness reminders*, *Check for updates*, *What's new*, and *Quit*. The same menu opens when you right-click the widget.
 - **Auto-update.** New versions download in the background and install on quit (installed app).
 - **Accessible.** Full keyboard support, status shown by shape as well as colour, and animations respect the OS "reduce motion" setting.
 
@@ -148,6 +151,7 @@ It's plain JSON. Delete it to start fresh.
 - [x] Auto-updates via GitHub Releases
 - [x] Automated builds and releases with GitHub Actions
 - [x] Explorer theme: Mango the monkey and an old-paper map panel
+- [x] Wellness reminders in a speech cloud
 - [ ] Code signing (Windows) and signing + notarization (macOS)
 
 ## Tech stack

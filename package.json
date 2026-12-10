@@ -1,7 +1,7 @@
 {
   "name": "hud-todo-widget",
   "productName": "ASH To-Do",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "ASH To-Do: a HUD-style desktop to-do widget",
   "author": {
